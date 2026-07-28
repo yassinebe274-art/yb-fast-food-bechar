@@ -1,375 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fast Food Bechar</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FAST FOOD — Bechar</title>
   <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      /* لون / تدرج احتياطي يُعرض حتى يتأكد السكربت من وجود الصورة */
-      background: linear-gradient(135deg, #0b1220 0%, #0f172a 100%);
-      color: #f8fafc;
-      background-attachment: fixed;
-      background-position: center;
-      background-size: cover;
+    :root{
+      --header-bg: linear-gradient(90deg,#1e3c9c,#a3334b);
+      --heading-color: #FFD700; /* ذهبية للعناوين */
+      --text-color: #f0f6fc;    /* لون الكتابة العام (معدل) */
+      --muted-text: #d3dbe6;
+      --button-bg: #324b9a;
+      --button-accent: #8b2f2f;
+      --modal-bg: rgba(0,0,0,0.7);
+      --card-bg: rgba(0,0,0,0.45);
     }
-    header {
-      background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 50%, #7f1d1d 100%);
-      color: #f8fafc;
-      padding: 28px 20px;
-      text-align: center;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
-    }
-    header h1 {
-      margin: 0;
-      font-size: 48px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-      background: linear-gradient(135deg, #fbbf24, #f87171);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    header p {
-      margin: 8px 0 0;
-      font-size: 18px;
-    }
-    main {
-      max-width: 980px;
-      margin: 24px auto 40px;
-      padding: 0 16px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      border-bottom: 2px solid rgba(248, 250, 252, 0.1);
-    }
-    .tab-button {
-      padding: 14px 24px;
-      background: rgba(15, 23, 42, 0.7);
-      border: none;
-      color: #cbd5e1;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      border-radius: 12px 12px 0 0;
-      transition: all 0.2s;
-    }
-    .tab-button.active {
-      background: linear-gradient(135deg, #1e40af, #7f1d1d);
-      color: #fbbf24;
-      box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.3);
-    }
-    .tab-button:hover {
-      color: #fbbf24;
-      background: rgba(30, 64, 175, 0.8);
-    }
-    .tab-content {
-      display: none;
-    }
-    .tab-content.active {
-      display: block;
-    }
-    form {
-      background: rgba(15, 23, 42, 0.95);
-      padding: 24px;
-      border-radius: 22px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
-      margin-bottom: 24px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    label {
-      display: block;
-      margin: 14px 0 6px;
-      font-weight: 700;
-      color: #e2e8f0;
-      text-align: right;
-    }
-    input, textarea, select {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      box-sizing: border-box;
-      transition: all 0.2s;
-      text-align: right;
-    }
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: #fbbf24;
-      background: rgba(255, 255, 255, 0.1);
-    }
-    button {
-      background: linear-gradient(135deg, #7f1d1d, #991b1b);
-      color: white;
-      border: none;
-      padding: 14px 22px;
-      font-size: 16px;
-      border-radius: 12px;
-      cursor: pointer;
-      margin-top: 18px;
-      transition: transform 0.16s ease, background 0.16s ease;
-      font-weight: 600;
-      width: 100%;
-    }
-    button:hover {
-      background: linear-gradient(135deg, #991b1b, #b91c1c);
-      transform: translateY(-2px);
-    }
-    .message {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      text-align: center;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-    }
-    .card {
-      background: rgba(30, 41, 59, 0.9);
-      border-radius: 24px;
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.3);
-      overflow: hidden;
-      padding: 24px;
-      border: 1px solid rgba(248, 250, 252, 0.1);
-      text-align: right;
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 24px;
-      color: #fbbf24;
-    }
-    .card p {
-      margin: 8px 0;
-      line-height: 1.7;
-      color: #cbd5e1;
-    }
-    .small {
-      color: #94a3b8;
-      font-size: 14px;
-    }
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: 8px 0;
-    }
-    ul li {
-      padding: 4px 0;
-      color: #cbd5e1;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-    }
+    html,body{height:100%;margin:0;font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;color:var(--text-color);}
+    header{background:var(--header-bg);padding:40px 20px;text-align:center}
+    header h1{letter-spacing:5px;font-size:48px;color:var(--heading-color);text-shadow:2px 2px 6px rgba(0,0,0,0.4);margin:0}
+    header p{margin:8px 0 0;color:var(--muted-text);opacity:0.95}
 
-    /* صورة داخل البطاقات لتنسيق أفضل */
-    .card img {
-      display: block;
-      width: 100%;
-      height: auto;
-      object-fit: cover;
-      border-radius: 15px;
-      margin-bottom: 15px;
-    }
+    .hero{position:relative;background-image:url('fast.jpg');background-size:cover;background-position:center;height:520px;display:flex;align-items:center;justify-content:center}
+    .overlay-box{background:var(--card-bg);backdrop-filter:blur(2px);padding:18px;border-radius:10px;max-width:900px;width:90%;display:flex;gap:12px}
+    .btn{padding:14px 22px;border-radius:8px;border:none;color:var(--text-color);cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--button-bg)}
+    .btn-secondary{background:rgba(255,255,255,0.12)}
+    .btn-accent{background:var(--button-accent)}
+
+    .content{padding:40px 20px}
+    .section-title{font-size:34px;color:var(--heading-color);margin-bottom:16px}
+
+    .restaurant{padding:12px;border-radius:8px;background:rgba(255,255,255,0.03);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+    .restaurant .info{max-width:78%}
+    .restaurant .name{color:var(--heading-color);font-weight:700}
+    .restaurant .phone{color:var(--muted-text);font-size:14px}
+    .restaurant .actions{display:flex;gap:8px}
+    .small-btn{padding:8px 10px;border-radius:6px;border:none;cursor:pointer}
+    .del-btn{background:#c53030;color:white}
+
+    .whatsapp-btn{position:fixed;bottom:24px;left:24px;background:#25D366;color:#fff;border-radius:50px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,0.3);text-decoration:none;font-weight:700;z-index:999}
+
+    .modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:var(--modal-bg);z-index:999}
+    .modal .card{background:#1e1e1e;padding:22px;border-radius:10px;max-width:420px;width:92%;color:var(--text-color);box-shadow:0 10px 30px rgba(0, 0, 0, 0.6)}
+    .modal h3{margin:0 0 12px;color:var(--heading-color)}
+    .modal input{width:100%;padding:10px;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:var(--text-color);margin-bottom:12px}
+    .modal .note{font-size:13px;opacity:0.9}
+
+    #addForm{display:none;margin-top:18px;background:rgba(255,255,255,0.03);padding:16px;border-radius:8px}
+    #addForm input,#addForm textarea{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:var(--text-color)}
+    #addForm button{margin-top:8px}
+
+    @media(max-width:720px){header h1{font-size:34px}.hero{height:420px}}
   </style>
 </head>
 <body>
   <header>
     <h1>FAST FOOD</h1>
-    <p>Bechar - بشار</p>
+    <p>بشار - Bechar</p>
   </header>
 
   <main>
-    <div class="tabs">
-      <button class="tab-button active" data-tab="browse">عرض المطاعم</button>
-      <button class="tab-button" data-tab="add">إضافة مطعم</button>
-    </div>
+    <section class="hero">
+      <div class="overlay-box">
+        <button id="showRestaurants" class="btn btn-primary">عرض المطاعم</button>
+        <button id="openAdd" class="btn btn-secondary">إضافة مطعم</button>
+        <button id="contactBtn" class="btn btn-accent">تواصل معنا</button>
+      </div>
+    </section>
 
-    <div id="browse" class="tab-content active">
-      <section>
-        <h2 style="text-align: right;">قائمة المطاعم</h2>
-        <div class="cards" id="placesList"></div>
-      </section>
-    </div>
+    <section class="content">
+      <h2 class="section-title">قائمة المطاعم</h2>
+      <div id="restaurantsList">
+        <p style="color:var(--muted-text)">لا توجد مطاعم مسجلة حالياً.</p>
+      </div>
 
-    <div id="add" class="tab-content">
-      <form id="placeForm">
-        <label for="name">اسم المطعم</label>
-        <input type="text" id="name" required placeholder="مثال: فاست فود بشار" />
-
-        <label for="rating">التقييم</label>
-        <select id="rating" required>
-          <option value="">اختر التقييم</option>
-          <option value="5">5 نجوم</option>
-          <option value="4">4 نجوم</option>
-          <option value="3">3 نجوم</option>
-          <option value="2">2 نجوم</option>
-          <option value="1">1 نجمة</option>
-        </select>
-
-        <label for="menu">قائمة الطعام والأسعار</label>
-        <textarea id="menu" rows="4" placeholder="مثال:
-تاكوس - 200 دج
-برغر - 1200 دج"></textarea>
-
-        <label for="image">صورة المطعم</label>
-        <input type="file" id="image" accept="image/*" />
-
-        <label for="phone">رقم الهاتف</label>
-        <input type="tel" id="phone" placeholder="مثال: 0555 123 456" />
-
-        <label for="gps">موقع GPS</label>
-        <input type="text" id="gps" placeholder="مثال: 33.6678, 2.9423" />
-
-        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-          <input type="checkbox" id="ownerConfirm" required style="width: auto;" /> أنا صاحب هذا المطعم أو ممثل عنه
-        </label>
-
-        <button type="submit">إضافة المطعم</button>
-      </form>
-
-      <div id="message" class="message" style="display:none;"></div>
-    </div>
+      <div id="addForm">
+        <h3 style="color:var(--heading-color)">نموذج إضافة مطعم</h3>
+        <input id="rName" placeholder="اسم المطعم" />
+        <input id="rPhone" placeholder="رقم الهاتف" />
+        <textarea id="rDesc" rows="4" placeholder="وصف أو ملاحظات"></textarea>
+        <button id="submitAdd" class="btn btn-primary">إرسال</button>
+        <p class="note">سيتم مراجعة المطعم قبل الظهور في القائمة (مؤقتاً سيتم إضافته محلياً).</p>
+      </div>
+    </section>
   </main>
 
+  <a class="whatsapp-btn" id="waLink" href="https://wa.me/213671361244" target="_blank" rel="noopener">تواصل عبر واتساب</a>
+
+  <div id="passModal" class="modal" role="dialog" aria-modal="true">
+    <div class="card">
+      <h3>أدخل مود باس لإضافة مطعم</h3>
+      <input id="passInput" type="password" placeholder="أدخل المود باس المشفر" />
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="checkPass" class="btn btn-primary">تحقق</button>
+        <button id="closeModal" class="btn btn-secondary">إلغاء</button>
+      </div>
+      <p class="note">المود باس المطلوب تم إعطاؤه: <strong>8584786839</strong></p>
+    </div>
+  </div>
+
   <script>
-    // التبديل بين التبويبات
-    document.querySelectorAll('.tab-button').forEach(button => {
-      button.addEventListener('click', () => {
-        const tabId = button.dataset.tab;
-        document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        button.classList.add('active');
-        document.getElementById(tabId).classList.add('active');
+    const PASSCODE = '8584786839';
+    const STORAGE_KEY = 'yb_fast_food_restaurants_v1';
+
+    const openAdd = document.getElementById('openAdd');
+    const passModal = document.getElementById('passModal');
+    const closeModal = document.getElementById('closeModal');
+    const checkPass = document.getElementById('checkPass');
+    const passInput = document.getElementById('passInput');
+    const addForm = document.getElementById('addForm');
+    const submitAdd = document.getElementById('submitAdd');
+    const restaurantsList = document.getElementById('restaurantsList');
+    const showRestaurants = document.getElementById('showRestaurants');
+
+    function loadRestaurants(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      try{ return JSON.parse(raw); }catch(e){ return []; }
+    }
+    function saveRestaurants(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+    function renderRestaurants(){
+      const arr = loadRestaurants();
+      restaurantsList.innerHTML = '';
+      if(arr.length === 0){
+        restaurantsList.innerHTML = '<p style="color:var(--muted-text)">لا توجد مطاعم مسجلة حالياً.</p>';
+        return;
+      }
+      arr.forEach((r, idx)=>{
+        const div = document.createElement('div');
+        div.className = 'restaurant';
+        const info = document.createElement('div');
+        info.className = 'info';
+        info.innerHTML = `<div class="name">${escapeHtml(r.name)}</div><div class="phone">${escapeHtml(r.phone)}</div><div class="desc" style="margin-top:6px;color:var(--muted-text)">${escapeHtml(r.desc)}</div>`;
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        const contact = document.createElement('a');
+        contact.className = 'small-btn';
+        contact.href = `https://wa.me/213${r.phone.replace(/^0+/,'')}`;
+        contact.target = '_blank';
+        contact.textContent = 'واتساب';
+        contact.style.background='#25D366';
+        contact.style.color='#fff';
+        contact.style.padding='8px 10px';
+        contact.style.borderRadius='6px';
+
+        const del = document.createElement('button');
+        del.className = 'small-btn del-btn';
+        del.textContent = 'حذف';
+        del.addEventListener('click', ()=>{
+          if(!confirm('هل أنت متأكد من حذف هذا المطعم؟')) return;
+          const arr2 = loadRestaurants();
+          arr2.splice(idx,1);
+          saveRestaurants(arr2);
+          renderRestaurants();
+        });
+
+        actions.appendChild(contact);
+        actions.appendChild(del);
+
+        div.appendChild(info);
+        div.appendChild(actions);
+        restaurantsList.appendChild(div);
       });
-    });
-
-    const form = document.getElementById('placeForm');
-    const message = document.getElementById('message');
-    const placesList = document.getElementById('placesList');
-    
-    // جلب البيانات المخزنة
-    let storedPlaces = JSON.parse(localStorage.getItem('fastFoodBecharPlaces') || '[]');
-
-    function formatMenu(menu) {
-      if (!menu) return '<li>لا توجد قائمة</li>';
-      return menu.split('\n').filter(line => line.trim()).map(line => `<li>${line}</li>`).join('');
     }
 
-    function renderPlaces() {
-      placesList.innerHTML = storedPlaces.map(place => `
-        <article class="card">
-          ${place.image ? `<img src="${place.image}" />` : ''}
-          <h2>${place.name}</h2>
-          <p>⭐ التقييم: ${place.rating} / 5</p>
-          <p><strong>قائمة الطعام:</strong></p>
-          <ul>${formatMenu(place.menu)}</ul>
-          <p><strong>📞 الهاتف:</strong> ${place.phone || '---'}</p>
-          <p><strong>📍 GPS:</strong> ${place.gps || '---'}</p>
-        </article>
-      `).join('');
-
-      if (storedPlaces.length === 0) {
-        placesList.innerHTML = '<p style="text-align:center; width:100%;">لا توجد مطاعم مسجلة حالياً.</p>';
-      }
+    function escapeHtml(text){
+      return String(text).replace(/[&<>"]+/g, (c)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
     }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      const file = document.getElementById('image').files[0];
-      let imageData = '';
-      
-      if (file) {
-        imageData = await new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(file);
-        });
-      }
-
-      const newPlace = {
-        name: document.getElementById('name').value,
-        rating: document.getElementById('rating').value,
-        menu: document.getElementById('menu').value,
-        phone: document.getElementById('phone').value,
-        gps: document.getElementById('gps').value,
-        image: imageData
-      };
-
-      storedPlaces.unshift(newPlace);
-      localStorage.setItem('fastFoodBecharPlaces', JSON.stringify(storedPlaces));
-      
-      message.style.display = 'block';
-      message.textContent = 'تمت إضافة المطعم بنجاح!';
-      form.reset();
-      renderPlaces();
-
-      setTimeout(() => {
-        document.querySelector('[data-tab="browse"]').click();
-        message.style.display = 'none';
-      }, 2000);
+    openAdd.addEventListener('click', ()=>{ passInput.value=''; passModal.style.display='flex'; passInput.focus(); });
+    closeModal.addEventListener('click', ()=>{ passModal.style.display='none'; });
+    checkPass.addEventListener('click', ()=>{
+      if(passInput.value.trim() === PASSCODE){ passModal.style.display='none'; addForm.style.display='block'; window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'}); }
+      else { alert('مود باس خاطئ.'); passInput.focus(); }
     });
 
-    renderPlaces();
+    submitAdd.addEventListener('click', ()=>{
+      const name = document.getElementById('rName').value.trim();
+      const phone = document.getElementById('rPhone').value.trim();
+      const desc = document.getElementById('rDesc').value.trim();
+      if(!name){ alert('رجاءً أدخل اسم المطعم'); return; }
+      const arr = loadRestaurants();
+      arr.push({ name, phone, desc });
+      saveRestaurants(arr);
+      renderRestaurants();
+      document.getElementById('rName').value=''; document.getElementById('rPhone').value=''; document.getElementById('rDesc').value='';
+      alert('تم إرسال طلب إضافة المطعم (محلياً).');
+    });
 
-    // -----------------------------------------
-    // سكربت يبحث على صورة باسم fast.jpg
-    // -----------------------------------------
-    (async function chooseBackgroundImage() {
-      // قائمة المسارات اللي نحاول نلقاو فيها الصورة
-      const candidates = [
-        './fast.jpg',
-        './images/fast.jpg',
-        'fast.jpg',
-        '/fast.jpg'
-      ];
+    document.getElementById('contactBtn').addEventListener('click', ()=>{ window.open(document.getElementById('waLink').href, '_blank'); });
 
-      // فحص إذا الصورة قابلة للتحميل
-      function testImage(url) {
-        return new Promise(resolve => {
-          const img = new Image();
-          img.onload = () => resolve(true);
-          img.onerror = () => resolve(false);
-          // إضافة طابع زمني لتجنب cache خاطئ أثناء التطوير
-          img.src = url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now();
-        });
-      }
+    showRestaurants.addEventListener('click', ()=>{ renderRestaurants(); window.scrollTo({top:document.querySelector('.content').offsetTop, behavior:'smooth'}); });
 
-      for (const path of candidates) {
-        try {
-          // ننتظر النتيجة لكل مسار
-          const ok = await testImage(path);
-          if (ok) {
-            // إذا لقاها، نحدّث الخلفية ونوقف البحث
-            document.body.style.backgroundImage = `url('${path}')`;
-            document.body.style.backgroundSize = 'cover';
-            document.body.style.backgroundPosition = 'center';
-            document.body.style.backgroundRepeat = 'no-repeat';
-            // نغيّر لون الخلفية الأساسي قليلا لجعل النص واضح على بعض الصور
-            document.body.style.backgroundColor = '#0f172a';
-            console.info('Background set to', path);
-            return;
-          }
-        } catch (err) {
-          // تجاهل الأخطاء واستمرار البحث
-          console.warn('Error testing image', path, err);
-        }
-      }
-
-      // لو ما لقى حتى مسار، خلي التدرج الافتراضي - يمكن وضع صورة بديلة عبر URL خارجي هنا
-      console.info('fast.jpg not found in candidates, keeping default gradient background.');
-    })();
+    renderRestaurants();
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') passModal.style.display='none'; });
   </script>
 </body>
 </html>
