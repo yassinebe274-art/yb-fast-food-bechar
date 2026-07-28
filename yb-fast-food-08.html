@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FAST FOOD — Bechar</title>
+  <style>
+    /* Basic layout & colors */
+    :root{
+      --header-bg: linear-gradient(90deg,#1e3c9c,#a3334b);
+      --heading-color: #FFD700; /* ذهبية للعناوين */
+      --text-color: #ffffff;    /* لون الكتابة العام */
+      --button-bg: #324b9a;
+      --button-accent: #8b2f2f;
+      --modal-bg: rgba(0,0,0,0.7);
+    }
+    html,body{height:100%;margin:0;font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;color:var(--text-color);}
+    header{background:var(--header-bg);padding:40px 20px;text-align:center}
+    header h1{letter-spacing:5px;font-size:48px;color:var(--heading-color);text-shadow:2px 2px 6px rgba(0,0,0,0.4);margin:0}
+    header p{margin:8px 0 0;color:var(--text-color);opacity:0.95}
+
+    /* hero / image */
+    .hero{position:relative;background-image:url('fast.jpg');background-size:cover;background-position:center;height:520px;display:flex;align-items:center;justify-content:center}
+    .overlay-box{background:rgba(0,0,0,0.45);backdrop-filter:blur(2px);padding:18px;border-radius:10px;max-width:900px;width:90%;display:flex;gap:12px}
+    .btn{padding:14px 22px;border-radius:8px;border:none;color:var(--text-color);cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--button-bg)}
+    .btn-secondary{background:rgba(255,255,255,0.12)}
+    .btn-accent{background:var(--button-accent)}
+
+    /* content */
+    .content{padding:40px 20px}
+    .section-title{font-size:34px;color:var(--heading-color);margin-bottom:16px}
+
+    /* WhatsApp floating button */
+    .whatsapp-btn{position:fixed;bottom:24px;left:24px;background:#25D366;color:#fff;border-radius:50px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,0.3);text-decoration:none;font-weight:700}
+
+    /* Modal styles */
+    .modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:var(--modal-bg);z-index:999}
+    .modal .card{background:#1e1e1e;padding:22px;border-radius:10px;max-width:420px;width:92%;color:var(--text-color);box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .modal h3{margin:0 0 12px;color:var(--heading-color)}
+    .modal input{width:100%;padding:10px;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:var(--text-color);margin-bottom:12px}
+    .modal .note{font-size:13px;opacity:0.9}
+
+    /* Add-restaurant form (initially hidden) */
+    #addForm{display:none;margin-top:18px;background:rgba(255,255,255,0.03);padding:16px;border-radius:8px}
+    #addForm input,#addForm textarea{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:var(--text-color)}
+    #addForm button{margin-top:8px}
+
+    /* Responsive */
+    @media(max-width:720px){header h1{font-size:34px}.hero{height:420px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FAST FOOD</h1>
+    <p>بشار - Bechar</p>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="overlay-box">
+        <button id="showRestaurants" class="btn btn-primary">عرض المطاعم</button>
+        <button id="openAdd" class="btn btn-secondary">إضافة مطعم</button>
+        <button id="contactBtn" class="btn btn-accent">تواصل معنا</button>
+      </div>
+    </section>
+
+    <section class="content">
+      <h2 class="section-title">قائمة المطاعم</h2>
+      <p id="restaurantsList">لا توجد مطاعم مسجلة حالياً.</p>
+
+      <!-- Add restaurant form (shown after passcode) -->
+      <div id="addForm">
+        <h3 style="color:var(--heading-color)">نموذج إضافة مطعم</h3>
+        <input id="rName" placeholder="اسم المطعم" />
+        <input id="rPhone" placeholder="رقم الهاتف" />
+        <textarea id="rDesc" rows="4" placeholder="وصف أو ملاحظات"></textarea>
+        <button id="submitAdd" class="btn btn-primary">إرسال</button>
+        <p class="note">سيتم مراجعة المطعم قبل الظهور في القائمة.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- WhatsApp floating link (uses Algeria country code +213) -->
+  <a class="whatsapp-btn" id="waLink" href="https://wa.me/213671361244" target="_blank" rel="noopener">تواصل عبر واتساب</a>
+
+  <!-- Passcode Modal -->
+  <div id="passModal" class="modal" role="dialog" aria-modal="true">
+    <div class="card">
+      <h3>أدخل مود باس لإضافة مطعم</h3>
+      <input id="passInput" type="password" placeholder="أدخل المود باس المشفر" />
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="checkPass" class="btn btn-primary">تحقق</button>
+        <button id="closeModal" class="btn btn-secondary">إلغاء</button>
+      </div>
+      <p class="note">المود باس المطلوب تم إعطاؤه: <strong>8584786839</strong></p>
+    </div>
+  </div>
+
+  <script>
+    // Passcode (as requested by owner)
+    const PASSCODE = '8584786839';
+
+    const openAdd = document.getElementById('openAdd');
+    const passModal = document.getElementById('passModal');
+    const closeModal = document.getElementById('closeModal');
+    const checkPass = document.getElementById('checkPass');
+    const passInput = document.getElementById('passInput');
+    const addForm = document.getElementById('addForm');
+    const submitAdd = document.getElementById('submitAdd');
+
+    // when user clicks "إضافة مطعم" open modal to enter passcode
+    openAdd.addEventListener('click', ()=>{
+      passInput.value = '';
+      passModal.style.display = 'flex';
+      passInput.focus();
+    });
+    closeModal.addEventListener('click', ()=>{ passModal.style.display = 'none'; });
+
+    // verify passcode and show add form if correct
+    checkPass.addEventListener('click', ()=>{
+      const val = passInput.value.trim();
+      if(val === PASSCODE){
+        passModal.style.display = 'none';
+        addForm.style.display = 'block';
+        window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+      } else {
+        alert('مود باس خاطئ. الرجاء المحاولة مرة أخرى.');
+        passInput.focus();
+      }
+    });
+
+    // simple submit handler (this will only add entry locally; to save to server you need backend)
+    submitAdd.addEventListener('click', ()=>{
+      const name = document.getElementById('rName').value.trim();
+      const phone = document.getElementById('rPhone').value.trim();
+      const desc = document.getElementById('rDesc').value.trim();
+      if(!name){ alert('رجاءً أدخل اسم المطعم'); return; }
+      // Append to list locally
+      const list = document.getElementById('restaurantsList');
+      const entry = document.createElement('div');
+      entry.style.borderTop = '1px solid rgba(255,255,255,0.06)';
+      entry.style.padding = '10px 0';
+      entry.innerHTML = `<strong style="color:var(--heading-color)">${name}</strong><br/><small>${phone}</small><p style="margin:6px 0">${desc}</p>`;
+      list.appendChild(entry);
+      // reset form
+      document.getElementById('rName').value = '';
+      document.getElementById('rPhone').value = '';
+      document.getElementById('rDesc').value = '';
+      alert('شكراً! تم إرسال طلب إضافة المطعم (محلياً). لتخزين دريباً، يلزم إنشاء Backend أو استخدام Firebase).');
+    });
+
+    // contact button also opens whatsapp link
+    document.getElementById('contactBtn').addEventListener('click', ()=>{
+      // same as whatsapp link
+      window.open(document.getElementById('waLink').href, '_blank');
+    });
+
+    // Optional: Hide modal on Escape
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') passModal.style.display='none'; });
+  </script>
+</body>
+</html>
