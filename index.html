@@ -35,10 +35,10 @@
     .restaurant .name{color:var(--heading-color);font-weight:700}
     .restaurant .phone{color:var(--muted-text);font-size:14px}
     .restaurant .actions{display:flex;gap:8px}
-    .small-btn{padding:8px 10px;border-radius:6px;border:none;cursor:pointer}
+    .small-btn{padding:8px 10px;border-radius:6px;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
     .del-btn{background:#c53030;color:white}
 
-    .whatsapp-btn{position:fixed;bottom:24px;left:24px;background:#25D366;color:#fff;border-radius:50px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,0.3);text-decoration:none;font-weight:700;z-index:999}
+    .whatsapp-btn{position:fixed;bottom:24px;right:24px;background:#25D366;color:#fff;border-radius:50px;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,0.3);text-decoration:none;font-weight:700}
 
     .modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:var(--modal-bg);z-index:999}
     .modal .card{background:#1e1e1e;padding:22px;border-radius:10px;max-width:420px;width:92%;color:var(--text-color);box-shadow:0 10px 30px rgba(0, 0, 0, 0.6)}
@@ -99,102 +99,7 @@
     </div>
   </div>
 
-  <script>
-    const PASSCODE = '8584786839';
-    const STORAGE_KEY = 'yb_fast_food_restaurants_v1';
-
-    const openAdd = document.getElementById('openAdd');
-    const passModal = document.getElementById('passModal');
-    const closeModal = document.getElementById('closeModal');
-    const checkPass = document.getElementById('checkPass');
-    const passInput = document.getElementById('passInput');
-    const addForm = document.getElementById('addForm');
-    const submitAdd = document.getElementById('submitAdd');
-    const restaurantsList = document.getElementById('restaurantsList');
-    const showRestaurants = document.getElementById('showRestaurants');
-
-    function loadRestaurants(){
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(!raw) return [];
-      try{ return JSON.parse(raw); }catch(e){ return []; }
-    }
-    function saveRestaurants(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
-
-    function renderRestaurants(){
-      const arr = loadRestaurants();
-      restaurantsList.innerHTML = '';
-      if(arr.length === 0){
-        restaurantsList.innerHTML = '<p style="color:var(--muted-text)">لا توجد مطاعم مسجلة حالياً.</p>';
-        return;
-      }
-      arr.forEach((r, idx)=>{
-        const div = document.createElement('div');
-        div.className = 'restaurant';
-        const info = document.createElement('div');
-        info.className = 'info';
-        info.innerHTML = `<div class="name">${escapeHtml(r.name)}</div><div class="phone">${escapeHtml(r.phone)}</div><div class="desc" style="margin-top:6px;color:var(--muted-text)">${escapeHtml(r.desc)}</div>`;
-        const actions = document.createElement('div');
-        actions.className = 'actions';
-        const contact = document.createElement('a');
-        contact.className = 'small-btn';
-        contact.href = `https://wa.me/213${r.phone.replace(/^0+/,'')}`;
-        contact.target = '_blank';
-        contact.textContent = 'واتساب';
-        contact.style.background='#25D366';
-        contact.style.color='#fff';
-        contact.style.padding='8px 10px';
-        contact.style.borderRadius='6px';
-
-        const del = document.createElement('button');
-        del.className = 'small-btn del-btn';
-        del.textContent = 'حذف';
-        del.addEventListener('click', ()=>{
-          if(!confirm('هل أنت متأكد من حذف هذا المطعم؟')) return;
-          const arr2 = loadRestaurants();
-          arr2.splice(idx,1);
-          saveRestaurants(arr2);
-          renderRestaurants();
-        });
-
-        actions.appendChild(contact);
-        actions.appendChild(del);
-
-        div.appendChild(info);
-        div.appendChild(actions);
-        restaurantsList.appendChild(div);
-      });
-    }
-
-    function escapeHtml(text){
-      return String(text).replace(/[&<>"]+/g, (c)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
-    }
-
-    openAdd.addEventListener('click', ()=>{ passInput.value=''; passModal.style.display='flex'; passInput.focus(); });
-    closeModal.addEventListener('click', ()=>{ passModal.style.display='none'; });
-    checkPass.addEventListener('click', ()=>{
-      if(passInput.value.trim() === PASSCODE){ passModal.style.display='none'; addForm.style.display='block'; window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'}); }
-      else { alert('مود باس خاطئ.'); passInput.focus(); }
-    });
-
-    submitAdd.addEventListener('click', ()=>{
-      const name = document.getElementById('rName').value.trim();
-      const phone = document.getElementById('rPhone').value.trim();
-      const desc = document.getElementById('rDesc').value.trim();
-      if(!name){ alert('رجاءً أدخل اسم المطعم'); return; }
-      const arr = loadRestaurants();
-      arr.push({ name, phone, desc });
-      saveRestaurants(arr);
-      renderRestaurants();
-      document.getElementById('rName').value=''; document.getElementById('rPhone').value=''; document.getElementById('rDesc').value='';
-      alert('تم إرسال طلب إضافة المطعم (محلياً).');
-    });
-
-    document.getElementById('contactBtn').addEventListener('click', ()=>{ window.open(document.getElementById('waLink').href, '_blank'); });
-
-    showRestaurants.addEventListener('click', ()=>{ renderRestaurants(); window.scrollTo({top:document.querySelector('.content').offsetTop, behavior:'smooth'}); });
-
-    renderRestaurants();
-    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') passModal.style.display='none'; });
-  </script>
+  <!-- ربط ملف الجافا سكريبت الخارجي ليعمل التحقق خلف الكواليس -->
+  <script src="script.js"></script>
 </body>
 </html>
