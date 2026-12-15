@@ -17,11 +17,24 @@ document.addEventListener('DOMContentLoaded', function () {
   const waLink = document.getElementById('waLink');
 
   function loadRestaurants() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    try { return JSON.parse(raw); } catch (e) { return []; }
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
   }
-  function saveRestaurants(arr) { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+  function saveRestaurants(arr) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      return true;
+    } catch (e) {
+      alert('تعذّر حفظ المطعم على هذا الجهاز.');
+      return false;
+    }
+  }
 
   function escapeHtml(text) {
     return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
@@ -31,14 +44,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function createWhatsAppLink(phone) {
     if (!phone) return (waLink && waLink.href) ? waLink.href : 'https://wa.me/213671361244';
-    let cleaned = String(phone).replace(/\D/g, ''); // remove non-digits
-    cleaned = cleaned.replace(/^0+/, ''); // remove leading zeros
+    let cleaned = String(phone).replace(/\D/g, '');
+    cleaned = cleaned.replace(/^0+/, '');
     if (cleaned.startsWith('213')) return 'https://wa.me/' + cleaned;
     if (!cleaned) return (waLink && waLink.href) ? waLink.href : 'https://wa.me/213671361244';
     return 'https://wa.me/213' + cleaned;
   }
 
   function renderRestaurants() {
+    if (!restaurantsList) return;
     const arr = loadRestaurants();
     restaurantsList.innerHTML = '';
     if (!arr || arr.length === 0) {
@@ -75,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!confirm('هل أنت متأكد من حذف هذا المطعم؟')) return;
         const arr2 = loadRestaurants();
         arr2.splice(idx, 1);
-        saveRestaurants(arr2);
+        if (!saveRestaurants(arr2)) return;
         renderRestaurants();
       });
 
@@ -101,7 +115,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (closeModal) closeModal.addEventListener('click', () => { if (passModal) passModal.style.display = 'none'; });
 
-  if (checkPass) checkPass.addEventListener('click', () => {
+  function verifyPasscode() {
     if (!passInput) return;
     if (passInput.value.trim() === PASSCODE) {
       if (passModal) passModal.style.display = 'none';
@@ -111,6 +125,18 @@ document.addEventListener('DOMContentLoaded', function () {
       alert('مود باس خاطئ.');
       passInput.focus();
     }
+  }
+
+  if (checkPass) checkPass.addEventListener('click', verifyPasscode);
+  if (passInput) passInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      verifyPasscode();
+    }
+  });
+
+  if (passModal) passModal.addEventListener('click', (e) => {
+    if (e.target === passModal) passModal.style.display = 'none';
   });
 
   if (submitAdd) submitAdd.addEventListener('click', () => {
@@ -120,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!name) { alert('رجاءً أدخل اسم المطعم'); return; }
     const arr = loadRestaurants();
     arr.push({ name, phone, desc });
-    saveRestaurants(arr);
+    if (!saveRestaurants(arr)) return;
     renderRestaurants();
     const rn = document.getElementById('rName'), rp = document.getElementById('rPhone'), rd = document.getElementById('rDesc');
     if (rn) rn.value = ''; if (rp) rp.value = ''; if (rd) rd.value = '';
